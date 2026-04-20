@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio 8 Learning Committee Sharing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #030712;
+      --sky:     #38bdf8;
+      --violet:  #a78bfa;
+      --amber:   #fbbf24;
+      --rose:    #fb7185;
+      --emerald: #34d399;
+      --text:    #f1f5f9;
+      --dim:     rgba(241,245,249,.55);
+      --muted:   rgba(241,245,249,.28);
+      --g1: rgba(255,255,255,0.04);
+      --g2: rgba(255,255,255,0.07);
+      --bd: rgba(255,255,255,0.09);
+      --bd2:rgba(255,255,255,0.15);
+      --blur: blur(28px) saturate(1.7);
+      --sidebar-w: 228px;
+      --topbar-h:  56px;
+      --bar-h:     60px;
+    }
+
+    html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-weight:300; }
+
+    /* ── Orbs ─────────────────────────────────── */
+    #orbs { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+    .orb  { position:absolute; border-radius:50%; filter:blur(100px); opacity:.5; will-change:transform; }
+    .o1 { width:700px;height:700px; background:radial-gradient(circle,rgba(56,189,248,.5) 0%,transparent 65%); top:-220px;left:-180px; animation:d1 28s ease-in-out infinite; }
+    .o2 { width:600px;height:600px; background:radial-gradient(circle,rgba(167,139,250,.42) 0%,transparent 65%); bottom:-120px;right:-120px; animation:d2 34s ease-in-out infinite; }
+    .o3 { width:420px;height:420px; background:radial-gradient(circle,rgba(251,191,36,.28) 0%,transparent 65%); top:45%;left:42%; animation:d3 22s ease-in-out infinite; }
+    .o4 { width:360px;height:360px; background:radial-gradient(circle,rgba(52,211,153,.22) 0%,transparent 65%); top:18%;right:18%; animation:d4 38s ease-in-out infinite; }
+    @keyframes d1{0%,100%{transform:translate(0,0)scale(1)}33%{transform:translate(90px,70px)scale(1.1)}66%{transform:translate(-50px,110px)scale(.93)}}
+    @keyframes d2{0%,100%{transform:translate(0,0)scale(1)}40%{transform:translate(-110px,-90px)scale(1.06)}70%{transform:translate(65px,-50px)scale(.88)}}
+    @keyframes d3{0%,100%{transform:translate(0,0)}50%{transform:translate(-90px,65px)}}
+    @keyframes d4{0%,100%{transform:translate(0,0)scale(1)}30%{transform:translate(65px,-45px)scale(1.09)}60%{transform:translate(-35px,35px)scale(.9)}}
+
+    body::after { content:''; position:fixed; inset:0; z-index:1; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E"); opacity:.03; }
+
+    /* ── Top Bar ──────────────────────────────── */
+    #topbar {
+      position:fixed; top:0; left:0; right:0; height:var(--topbar-h); z-index:200;
+      display:flex; align-items:center; padding:0 1.5rem; gap:1rem;
+      background:rgba(3,7,18,.8);
+      backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+      border-bottom:1px solid var(--bd);
+    }
+    .tb-logo {
+      font-family:'Segoe UI',sans-serif; font-size:.98rem; font-weight:700; letter-spacing:-.01em;
+      background:linear-gradient(90deg,var(--sky),var(--violet));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .tb-sep { width:1px; height:16px; background:var(--bd); }
+    .tb-sub { font-family:'JetBrains Mono',monospace; font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+    .tb-space { flex:1; }
+    .tb-badge {
+      font-family:'JetBrains Mono',monospace; font-size:.6rem; letter-spacing:.08em; text-transform:uppercase;
+      padding:.25rem .7rem; border-radius:100px;
+      background:rgba(56,189,248,.1); border:1px solid rgba(56,189,248,.22); color:var(--sky);
+    }
+
+    /* ── Sidebar ──────────────────────────────── */
+    #sidebar {
+      position:fixed; top:var(--topbar-h); left:0;
+      width:var(--sidebar-w); height:calc(100vh - var(--topbar-h));
+      z-index:100; overflow-y:auto; scrollbar-width:none;
+      padding:1.5rem 1rem 1.5rem;
+      background:rgba(3,7,18,.55);
+      backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+      border-right:1px solid var(--bd);
+      display:flex; flex-direction:column; gap:.3rem;
+    }
+    #sidebar::-webkit-scrollbar { display:none; }
+
+    .nav-sec {
+      font-family:'JetBrains Mono',monospace; font-size:.56rem; letter-spacing:.18em;
+      text-transform:uppercase; color:var(--muted); padding:.4rem .7rem .2rem;
+      margin-top:.4rem;
+    }
+    .nav-sec:first-child { margin-top:0; }
+
+    .nav-item {
+      display:flex; align-items:center; gap:.65rem;
+      padding:.55rem .75rem; border-radius:8px;
+      color:var(--dim); font-size:.8rem; font-weight:400;
+      text-decoration:none; cursor:pointer; user-select:none;
+      transition:background .18s, color .18s, border-color .18s;
+      border:1px solid transparent;
+    }
+    .nav-item:hover { background:var(--g2); border-color:var(--bd); color:var(--text); }
+    .nav-item.active { background:rgba(56,189,248,.1); border-color:rgba(56,189,248,.2); color:var(--sky); }
+
+    .nav-ico { font-size:.88rem; flex-shrink:0; width:1.1rem; text-align:center; }
+    .nav-num { font-family:'JetBrains Mono',monospace; font-size:.56rem; color:var(--muted); margin-left:auto; flex-shrink:0; }
+
+    .sb-foot {
+      margin-top:auto; padding-top:1.25rem; border-top:1px solid var(--bd);
+    }
+    .sb-info { font-family:'JetBrains Mono',monospace; font-size:.58rem; letter-spacing:.06em; color:var(--muted); line-height:1.9; }
+    .sb-info b { color:var(--sky); font-weight:400; }
+
+    /* ── Slide viewport ───────────────────────── */
+    #viewport {
+      position:fixed;
+      top:var(--topbar-h);
+      left:var(--sidebar-w);
+      right:0;
+      bottom:var(--bar-h);
+      overflow:hidden;
+      z-index:10;
+    }
+
+    #track {
+      display:flex;
+      height:100%;
+      transition:transform .7s cubic-bezier(.77,0,.18,1);
+      will-change:transform;
+    }
+
+    .slide {
+      flex-shrink:0;
+      overflow-y:auto; overflow-x:hidden;
+      scrollbar-width:thin;
+      scrollbar-color: var(--bd) transparent;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .slide::-webkit-scrollbar { width:4px; }
+    .slide::-webkit-scrollbar-thumb { background:var(--bd); border-radius:2px; }
+
+    /* ── Slide enter animation ────────────────── */
+    .si { opacity:0; transform:translateY(20px); transition:opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1); }
+    .slide.active .si          { opacity:1; transform:none; }
+    .slide.active .si:nth-child(1){ transition-delay:.08s; }
+    .slide.active .si:nth-child(2){ transition-delay:.16s; }
+    .slide.active .si:nth-child(3){ transition-delay:.24s; }
+    .slide.active .si:nth-child(4){ transition-delay:.32s; }
+    .slide.active .si:nth-child(5){ transition-delay:.40s; }
+
+    /* ── Page bar ─────────────────────────────── */
+    #pagebar {
+      position:fixed; bottom:0; left:var(--sidebar-w); right:0; height:var(--bar-h); z-index:200;
+      display:flex; align-items:center; padding:0 2rem; gap:1.25rem;
+      background:rgba(3,7,18,.85);
+      backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+      border-top:1px solid var(--bd);
+    }
+    .pg-ct {
+      font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:.1em;
+      color:var(--muted); min-width:44px; user-select:none;
+    }
+    .pg-ct b { color:var(--sky); font-weight:400; }
+
+    #pgDots { display:flex; align-items:center; gap:.42rem; flex:1; justify-content:center; }
+    .pgd {
+      height:6px; width:6px; border-radius:3px; border:none; padding:0; cursor:pointer;
+      background:var(--bd2); transition:width .3s cubic-bezier(.22,1,.36,1), background .25s;
+      flex-shrink:0;
+    }
+    .pgd.on { width:22px; background:var(--sky); }
+    .pgd:hover:not(.on) { background:var(--dim); }
+
+    .pg-title {
+      font-family:'JetBrains Mono',monospace; font-size:.62rem; letter-spacing:.06em;
+      color:var(--muted); flex:1; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .arw {
+      width:30px; height:30px; border-radius:7px;
+      border:1px solid var(--bd); background:var(--g1); color:var(--dim);
+      font-size:.9rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
+      transition:all .18s; user-select:none; flex-shrink:0;
+    }
+    .arw:hover:not([disabled]) { border-color:var(--sky); color:var(--sky); background:rgba(56,189,248,.1); }
+    .arw[disabled] { opacity:.2; cursor:default; }
+
+    /* ── Slide content helpers ────────────────── */
+    .swrap { width:100%; max-width:960px; padding:2rem clamp(1.5rem,3vw,3rem); }
+
+    .lbl {
+      font-family:'JetBrains Mono',monospace; font-size:.6rem; letter-spacing:.2em;
+      text-transform:uppercase; display:inline-flex; align-items:center; gap:.5rem;
+      margin-bottom:.5rem;
+    }
+    .lbl::after { content:''; width:30px; height:1px; background:var(--bd2); }
+
+    h2 {
+      font-family:'Syne',sans-serif; font-size:clamp(1.5rem,2.8vw,2.2rem);
+      font-weight:700; line-height:1.18; letter-spacing:-.02em; margin-bottom:.55rem;
+    }
+    h2 em { font-style:italic; }
+
+    .desc { font-size:.88rem; color:var(--dim); max-width:52ch; line-height:1.75; margin-bottom:1.75rem; }
+
+    /* ── Glass card ───────────────────────────── */
+    .gcard {
+      background:var(--g2);
+      backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+      border:1px solid var(--bd); border-radius:16px;
+      box-shadow:0 20px 56px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+      transition:border-color .25s, box-shadow .25s;
+    }
+    .gcard:hover { border-color:var(--bd2); box-shadow:0 28px 72px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.09); }
+
+    /* accent lines */
+    .ac-sky   { border-top:2px solid rgba(56,189,248,.65); }
+    .ac-violet{ border-top:2px solid rgba(167,139,250,.65); }
+    .ac-amber { border-top:2px solid rgba(251,191,36,.65); }
+    .ac-rose  { border-top:2px solid rgba(251,113,133,.65); }
+    .ac-green { border-top:2px solid rgba(52,211,153,.65); }
+
+    /* ── Code frames ──────────────────────────── */
+    .cframe { border:1px solid var(--bd); border-radius:12px; overflow:hidden; background:rgba(3,7,18,.7); }
+    .cbar {
+      display:flex; align-items:center; gap:.7rem;
+      padding:.6rem 1.1rem; background:rgba(255,255,255,.03); border-bottom:1px solid var(--bd);
+    }
+    .cdots { display:flex; gap:.32rem; }
+    .cd { width:9px;height:9px;border-radius:50%; }
+    .cd:nth-child(1){background:#ff5f57} .cd:nth-child(2){background:#febc2e} .cd:nth-child(3){background:#28c840}
+    .ctit { font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);flex:1; }
+    .cbtn {
+      font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;
+      color:var(--dim);background:rgba(255,255,255,.06);border:1px solid var(--bd2);padding:.22rem .7rem;
+      border-radius:4px;cursor:pointer;transition:all .18s;flex-shrink:0;
+    }
+    .cbtn:hover{border-color:var(--sky);color:var(--sky);background:rgba(56,189,248,.08);}
+    .cbtn.ok{color:var(--emerald);border-color:var(--emerald);background:rgba(52,211,153,.08);}
+    pre { padding:1.4rem 1.6rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.85;color:var(--text);overflow-x:auto; }
+    .k{color:var(--sky)} .v{color:var(--amber)} .cm{color:var(--muted);font-style:italic} .br{color:var(--emerald)}
+
+    /* ═══════════════════════════════════════════
+       SLIDE 1 — COVER
+    ═══════════════════════════════════════════ */
+    .cover-grid { display:grid; grid-template-columns:1fr auto; gap:2.5rem; align-items:center; }
+    @media(max-width:680px){.cover-grid{grid-template-columns:1fr}}
+
+    .cover-tag { font-family:'Segoe UI',sans-serif;font-weight:700;font-size:.63rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sky);display:inline-flex;align-items:center;gap:.55rem;margin-bottom:.6rem; }
+    .cover-tag::before{content:'';width:20px;height:1px;background:var(--sky);}
+
+    .cover-tool {
+      display:flex; align-items:baseline; gap:.5rem;
+      font-family:'Segoe UI',sans-serif; font-size:clamp(1rem,1.8vw,1.35rem); font-weight:700;
+      color:var(--dim); margin-bottom:1.1rem; line-height:1.3;
+    }
+    .cover-tool .tool-label {
+      font-family:'Segoe UI',sans-serif; font-weight:700; font-size:.72rem;
+      letter-spacing:.12em; text-transform:uppercase;
+      color:var(--muted); align-self:center;
+    }
+    .cover-tool em {
+      font-style:normal; font-family:'Segoe UI',sans-serif; font-weight:700;
+      font-size:clamp(1.1rem,2vw,1.5rem);
+      background:linear-gradient(90deg,var(--sky),var(--violet));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+
+    .cover-h1 { font-family:'Segoe UI',sans-serif;font-size:clamp(2.8rem,5.5vw,4.8rem);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin-bottom:1.25rem; }
+    .cover-h1 em { font-style:italic;background:linear-gradient(135deg,var(--sky),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+    .cover-h1 .ghost { -webkit-text-stroke:1.5px rgba(255,255,255,.45);color:transparent; }
+
+    .cover-sub { font-family:'Segoe UI',sans-serif;font-weight:700;font-size:.95rem;color:var(--dim);max-width:48ch;line-height:1.75;margin-bottom:1.5rem; }
+
+    .chips { display:flex;flex-wrap:wrap;gap:.38rem; }
+    .chip { font-family:'Segoe UI',sans-serif;font-weight:700;font-size:.6rem;letter-spacing:.05em;padding:.26rem .68rem;border-radius:100px;border:1px solid var(--bd);color:var(--muted);background:var(--g1);cursor:default;transition:all .18s; }
+    .chip.on,.chip:hover{border-color:rgba(56,189,248,.32);color:var(--sky);background:rgba(56,189,248,.08);}
+
+    .cover-author { display:flex;align-items:center;gap:.55rem;margin-top:1.5rem;padding:.55rem .9rem;background:var(--g1);border:1px solid var(--bd);border-radius:8px;width:fit-content; }
+    .auth-name { font-family:'Segoe UI',sans-serif;font-size:.8rem;font-weight:700;background:linear-gradient(90deg,var(--sky),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+    .auth-on { font-family:'Segoe UI',sans-serif; font-size:.75rem; color:var(--dim); font-weight:700; }
+    .auth-sep { color:var(--muted);font-size:.72rem; }
+    .auth-ctx { font-family:'Segoe UI',sans-serif;font-weight:700;font-size:.62rem;letter-spacing:.03em;color:var(--dim); }
+
+    .cover-problem { margin-top:1.6rem;padding:1.1rem 1.4rem;background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.22);border-radius:12px;max-width:54ch; }
+    .cp-eyebrow { font-family:'Segoe UI',sans-serif;font-weight:700;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--violet);margin-bottom:.55rem; }
+    .cp-q { font-family:'Segoe UI',sans-serif;font-size:clamp(.95rem,1.6vw,1.15rem);font-weight:700;color:var(--text);line-height:1.5;margin-bottom:.45rem; }
+    .cp-en { font-family:'Segoe UI',sans-serif;font-weight:700;font-size:.82rem;color:var(--dim);font-style:italic;line-height:1.65; }
+
+    .cover-stats { display:flex;flex-direction:column;gap:.65rem;flex-shrink:0; }
+    .stat { padding:1rem 1.4rem;text-align:center;background:var(--g1);border:1px solid var(--bd);border-radius:12px; }
+    .stat-n { font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;line-height:1;background:linear-gradient(135deg,var(--sky),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+    .stat-l { font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.25rem; }
+
+    /* ═══════════════════════════════════════════
+       SLIDE 2 — FORMULA
+    ═══════════════════════════════════════════ */
+    .f2col { display:grid;grid-template-columns:1fr 1fr;gap:1.75rem; }
+    @media(max-width:720px){.f2col{grid-template-columns:1fr}}
+
+    .fstack { display:flex;flex-direction:column;gap:.4rem;padding-left:.95rem; }
+    .fi { display:flex;align-items:center;gap:.8rem;padding:.62rem .95rem;border-radius:10px;background:var(--g1);border:1px solid var(--bd);transition:background .18s,border-color .18s;cursor:default;position:relative; }
+    .fi::before{content:'+';position:absolute;left:-.78rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--muted);}
+    .fi:first-child::before{content:'';}
+    .fi:hover{background:var(--g2);border-color:var(--bd2);}
+    .fi-i{font-size:.92rem;flex-shrink:0;width:1.1rem;text-align:center;}
+    .fi-n{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:500;color:var(--sky);flex:1;}
+    .fi-d{font-size:.72rem;color:var(--muted);}
+
+    .fnote { padding:1.4rem;border-radius:14px;background:rgba(56,189,248,.05);border:1px solid rgba(56,189,248,.13); }
+    .fnote p{font-size:.84rem;color:var(--dim);line-height:1.75;margin-bottom:.7rem;}
+    .fnote p:last-child{margin-bottom:0;}
+    .fnote strong{font-family:'JetBrains Mono',monospace;font-size:.79rem;color:var(--sky);font-weight:500;}
+
+    /* ═══════════════════════════════════════════
+       SLIDE 4 — REFERENCE
+    ═══════════════════════════════════════════ */
+    .rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;}
+    @media(max-width:820px){.rgrid{grid-template-columns:repeat(2,1fr)}}
+
+    .rcard{background:var(--g1);border:1px solid var(--bd);border-radius:11px;overflow:hidden;transition:background .18s,border-color .18s;}
+    .rcard:hover{background:var(--g2);border-color:var(--bd2);}
+    .rhd{display:flex;align-items:center;gap:.5rem;padding:.6rem .85rem;border-bottom:1px solid var(--bd);}
+    .ri{font-size:.88rem;}.rk{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:500;}
+    .rbd{padding:.7rem .85rem;display:flex;flex-wrap:wrap;gap:.3rem;}
+    .tag{font-family:'JetBrains Mono',monospace;font-size:.59rem;padding:.18rem .5rem;border-radius:4px;border:1px solid var(--bd2);color:var(--dim);background:rgba(255,255,255,.05);cursor:default;transition:all .14s;}
+    .tag:hover{color:var(--text);border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.09);}
+    .rA .rhd{background:rgba(56,189,248,.06);}.rA .rk{color:var(--sky);}
+    .rB .rhd{background:rgba(167,139,250,.06);}.rB .rk{color:var(--violet);}
+    .rC .rhd{background:rgba(251,113,133,.06);}.rC .rk{color:var(--rose);}
+    .rD .rhd{background:rgba(52,211,153,.06);}.rD .rk{color:var(--emerald);}
+
+    /* ═══════════════════════════════════════════
+       SLIDE 5 — ONE-LINER
+    ═══════════════════════════════════════════ */
+    .qbox{padding:2.75rem 3rem;border-radius:18px;background:var(--g2);border:1px solid var(--bd);position:relative;overflow:hidden;box-shadow:0 20px 56px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);max-width:740px;width:100%;}
+    .qbox::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--sky),var(--violet),transparent);}
+    .qdeco{position:absolute;right:1.5rem;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:10rem;font-weight:800;line-height:1;pointer-events:none;user-select:none;background:linear-gradient(135deg,rgba(56,189,248,.07),rgba(167,139,250,.04));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .qtext{font-family:'Syne',sans-serif;font-size:clamp(1.1rem,2.6vw,1.6rem);font-weight:600;line-height:1.5;color:var(--text);margin-bottom:1.1rem;max-width:580px;position:relative;z-index:1;}
+    .qtext em{font-style:italic;background:linear-gradient(90deg,var(--sky),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .qmeta{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);position:relative;z-index:1;}
+
+    /* ═══════════════════════════════════════════
+       SLIDE 6 — TIPS
+    ═══════════════════════════════════════════ */
+    .tips3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--bd);border-radius:14px;overflow:hidden;border:1px solid var(--bd);}
+    @media(max-width:640px){.tips3{grid-template-columns:1fr}}
+    .tcell{padding:1.75rem 1.5rem;background:var(--bg);transition:background .18s;}
+    .tcell:hover{background:rgba(3,7,18,.8);}
+    .tn{font-family:'JetBrains Mono',monospace;font-size:.57rem;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:.75rem;}
+    .tcell h3{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:.45rem;line-height:1.3;}
+    .tcell p{font-size:.78rem;color:var(--muted);line-height:1.7;margin-bottom:.75rem;}
+    .ttags{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.85rem;}
+
+    .tip-example {
+      border-radius:8px; overflow:hidden;
+      border:1px solid var(--bd2);
+      background:rgba(3,7,18,.5);
+    }
+    .tip-ex-label {
+      font-family:'JetBrains Mono',monospace; font-size:.55rem; letter-spacing:.14em;
+      text-transform:uppercase; color:var(--sky); padding:.38rem .75rem;
+      background:rgba(56,189,248,.07); border-bottom:1px solid var(--bd2);
+    }
+    .tip-pre {
+      padding:.75rem; font-family:'JetBrains Mono',monospace;
+      font-size:.7rem; line-height:1.75; color:var(--dim);
+      margin:0; white-space:pre-wrap;
+    }
+    .tc{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.17rem .5rem;border-radius:4px;border:1px solid var(--bd);color:var(--dim);background:var(--g1);}
+    .tc.t{border-color:rgba(56,189,248,.28);color:var(--sky);background:rgba(56,189,248,.07);}
+    .tc.c{border-color:rgba(167,139,250,.28);color:var(--violet);background:rgba(167,139,250,.07);}
+    .tc.r{border-color:rgba(251,113,133,.28);color:var(--rose);background:rgba(251,113,133,.07);}
+
+    /* ═══════════════════════════════════════════
+       SLIDE 7 — EXAMPLES
+    ═══════════════════════════════════════════ */
+    .case-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;}
+    @media(max-width:900px){.case-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:600px){.case-grid{grid-template-columns:1fr}}
+    .ccase{border:1px solid var(--bd2);border-radius:10px;overflow:hidden;background:rgba(3,7,18,.6);}
+    .ccbar{
+      display:flex; align-items:center; flex-wrap:wrap; gap:.4rem .5rem;
+      padding:.55rem .8rem;
+      background:rgba(255,255,255,.07);
+      border-bottom:1px solid var(--bd2);
+    }
+    .cc-badge{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;padding:.2rem .6rem;border-radius:4px;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.3);color:var(--sky);flex-shrink:0;}
+    .cc-name{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);flex:1;min-width:100%;order:2;}
+    .cc-link {
+      font-family:'JetBrains Mono',monospace; font-size:.58rem; letter-spacing:.06em;
+      text-decoration:none; padding:.22rem .7rem; border-radius:4px; flex-shrink:0;
+      background:rgba(52,211,153,.08); border:1px solid rgba(52,211,153,.25); color:var(--emerald);
+      transition:all .18s; margin-left:auto;
+    }
+    .cc-link:hover { background:rgba(52,211,153,.18); border-color:rgba(52,211,153,.5); color:var(--text); }
+
+    /* ═══════════════════════════════════════════
+       SLIDE 9 — BEFORE / AFTER
+    ═══════════════════════════════════════════ */
+    .ba-wrap{display:flex;flex-direction:column;gap:clamp(.6rem,1.5vh,1.2rem);padding:clamp(1rem,3vw,2.5rem);height:100%;box-sizing:border-box;overflow-y:auto;}
+    .ba-head{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;}
+    .ba-head h2{font-size:clamp(1.3rem,3vw,2rem);color:var(--text);margin:0;}
+    .ba-sub{color:var(--dim);font-size:.95rem;margin:0;}
+    .ba-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:clamp(.8rem,2vw,2rem);}
+    .ba-card{display:flex;flex-direction:column;gap:.6rem;}
+    .ba-label{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.1em;padding:.25rem .75rem;border-radius:6px;width:fit-content;}
+    .ba-before{background:rgba(251,191,36,.12);color:var(--amber);border:1px solid rgba(251,191,36,.25);}
+    .ba-after{background:rgba(52,211,153,.12);color:var(--emerald);border:1px solid rgba(52,211,153,.25);}
+    .ba-img-wrap{border-radius:12px;border:1px solid var(--bd2);overflow:hidden;width:100%;aspect-ratio:16/10;}
+    .ba-placeholder{background:linear-gradient(135deg,rgba(255,255,255,.03) 0%,rgba(255,255,255,.06) 100%);}
+    .ba-ph-inner{text-align:center;padding:2rem;}
+    .ba-ph-icon{font-size:2.5rem;margin-bottom:.75rem;opacity:.6;}
+    .ba-ph-title{font-size:1rem;font-weight:600;color:var(--dim);margin-bottom:.4rem;}
+    .ba-ph-desc{font-size:.8rem;color:var(--muted);}
+    .ba-caption{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--dim);flex-wrap:wrap;}
+    .ba-tool-tag{font-family:'JetBrains Mono',monospace;font-size:.7rem;padding:.2rem .55rem;border-radius:5px;background:rgba(255,255,255,.06);border:1px solid var(--bd2);color:var(--tc,var(--text));}
+    .ba-arrow{display:flex;flex-direction:column;align-items:center;gap:.4rem;color:var(--muted);}
+    .ba-arr-tip{font-size:1.8rem;color:var(--sky);}
+    .ba-arr-label{font-size:.72rem;text-align:center;color:var(--dim);font-family:'JetBrains Mono',monospace;line-height:1.4;}
+    .ba-note{font-size:.88rem;color:var(--dim);line-height:1.6;padding:1rem 1.2rem;background:var(--g1);border-radius:10px;border-left:3px solid var(--sky);}
+    .ba-img-wrap img{cursor:pointer;transition:opacity .18s;}
+    .ba-img-wrap img:hover{opacity:.85;}
+
+    /* ── Lightbox ── */
+    #lightbox{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:zoom-out;}
+    #lightbox.open{display:flex;}
+    #lightbox img{max-width:92vw;max-height:90vh;border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,.6);object-fit:contain;animation:lbIn .25s ease;}
+    @keyframes lbIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+
+    /* ═══════════════════════════════════════════
+       SLIDE 10 — SUMMARY
+    ═══════════════════════════════════════════ */
+    .sumbox{padding:clamp(2.5rem,5vh,3.5rem) clamp(2rem,4vw,3.5rem);border-radius:18px;text-align:center;background:var(--g2);border:1px solid var(--bd);position:relative;overflow:hidden;box-shadow:0 20px 56px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);max-width:600px;width:100%;}
+    .sumglow{position:absolute;inset:0;background:radial-gradient(ellipse 55% 45% at 50% 110%,rgba(56,189,248,.09) 0%,transparent 60%);pointer-events:none;}
+    .sumi{position:relative;z-index:1;}
+    .sumeye{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sky);margin-bottom:1rem;}
+    .sumh{font-family:'Syne',sans-serif;font-size:clamp(1.5rem,3vw,2.4rem);font-weight:800;line-height:1.2;letter-spacing:-.02em;margin-bottom:1rem;}
+    .sumh em{font-style:italic;background:linear-gradient(135deg,var(--sky),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .sump{font-size:.9rem;color:var(--dim);max-width:34ch;margin:0 auto 2rem;line-height:1.8;}
+    .sump strong{color:var(--text);}
+    .suml{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.06em;text-decoration:none;padding:.58rem 1.3rem;border-radius:8px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.25);color:var(--sky);transition:all .18s;}
+    .suml:hover{background:rgba(56,189,248,.22);border-color:rgba(56,189,248,.5);color:var(--text);}
+    .suml::after{content:' ↗';}
+
+    /* ─ Responsive: hide sidebar on small screens ─ */
+    @media(max-width:768px){
+      #sidebar{display:none;}
+      #viewport,#pagebar{left:0;}
+    }
+  </style>
+</head>
+<body>
+
+<div id="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div></div>
+
+<!-- ══ TOP BAR ══════════════════════════════════ -->
+<header id="topbar">
+  <div class="tb-logo">Figma Make</div>
+  <div class="tb-sep"></div>
+  <div class="tb-sub">Prompt Cheatsheet</div>
+  <div class="tb-space"></div>
+  <div class="tb-badge">Studio 8 · 2026</div>
+</header>
+
+<!-- ══ SIDEBAR ══════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="nav-sec">Overview</div>
+  <div class="nav-item active" onclick="goTo(0)">
+    <span class="nav-ico">🏠</span> 首页
+  </div>
+
+  <div class="nav-sec">Sections</div>
+  <div class="nav-item" onclick="goTo(1)">
+    <span class="nav-ico">📝</span> Prompt 模板
+    <span class="nav-num">①</span>
+  </div>
+  <div class="nav-item" onclick="goTo(2)">
+    <span class="nav-ico">🔑</span> 黄金公式
+    <span class="nav-num">②</span>
+  </div>
+  <div class="nav-item" onclick="goTo(3)">
+    <span class="nav-ico">📚</span> 填空参考
+    <span class="nav-num">③</span>
+  </div>
+  <div class="nav-item" onclick="goTo(4)">
+    <span class="nav-ico">⚡</span> 懒人版
+    <span class="nav-num">④</span>
+  </div>
+  <div class="nav-item" onclick="goTo(5)">
+    <span class="nav-ico">💡</span> 3 个技巧
+    <span class="nav-num">⑤</span>
+  </div>
+  <div class="nav-item" onclick="goTo(6)">
+    <span class="nav-ico">🎯</span> 完整示例
+    <span class="nav-num">⑥</span>
+  </div>
+  <div class="nav-item" onclick="goTo(7)">
+    <span class="nav-ico">⚙️</span> Prompt Skill
+  </div>
+  <div class="nav-item" onclick="goTo(8)">
+    <span class="nav-ico">🔄</span> Before / After
+  </div>
+  <div class="nav-item" onclick="goTo(9)">
+    <span class="nav-ico">✅</span> 总结
+  </div>
+
+  <div class="sb-foot">
+    <div class="sb-info">
+      <b>Figma Make</b> × Prompt<br/>
+      Engineering for UI<br/>
+      <b>7</b> elements · <b>6</b> sections
+    </div>
+  </div>
+</nav>
+
+<!-- ══ SLIDE VIEWPORT ═══════════════════════════ -->
+<div id="viewport">
+ <div id="track">
+
+  <!-- S1 · COVER ─────────────────────────────── -->
+  <div class="slide active" data-t="封面">
+   <div class="swrap">
+    <div class="cover-grid">
+     <div>
+      <p class="si cover-tag">Prompt Engineering for UI</p>
+      <p class="si cover-tool"><span class="tool-label">AI 工具：</span><em>Figma Make</em></p>
+      <h1 class="si cover-h1">Generate<br/><em>Product Quality</em><br/>UI <span class="ghost">for Demo</span></h1>
+<div class="si chips">
+        <span class="chip on">Product</span><span class="chip on">Layout</span><span class="chip on">Components</span>
+        <span class="chip on">Interaction</span><span class="chip on">Animation</span><span class="chip on">Style</span><span class="chip on">Data</span>
+      </div>
+      <div class="si cover-problem">
+        <div class="cp-eyebrow">核心问题</div>
+        <div class="cp-q">How can just a few sentences generate a fully interactive, data-driven product UI ready for demo?</div>
+      </div>
+      <div class="si cover-author">
+        <span class="auth-name">Sandra Yu</span>
+        <span class="auth-on">on behalf of Learning Committee</span>
+        <span class="auth-sep">·</span>
+        <span class="auth-ctx">Studio 8 AI Transformation Share Out</span>
+      </div>
+     </div>
+     <div class="si cover-stats">
+      <div class="stat"><div class="stat-n">7</div><div class="stat-l">Elements</div></div>
+      <div class="stat"><div class="stat-n">6</div><div class="stat-l">Sections</div></div>
+      <div class="stat"><div class="stat-n">∞</div><div class="stat-l">Prompts</div></div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S2 · ① Prompt 模板 ──────────────────────── -->
+  <div class="slide" data-t="① Prompt 模板">
+   <div class="swrap">
+    <p class="si lbl">① Prompt 模板</p>
+    <h2 class="si">通用 <em style="color:var(--sky)">填空模板</em></h2>
+    <p class="si desc">复制这个结构，替换 [ ] 中的内容，即可生成高质量 UI。</p>
+    <div class="si cframe">
+     <div class="cbar">
+      <div class="cdots"><div class="cd"></div><div class="cd"></div><div class="cd"></div></div>
+      <span class="ctit">Figma Make Prompt Template</span>
+      <button class="cbtn" id="cb1" onclick="doCopy(1)">Copy</button>
+     </div>
+     <pre>Design a <span class="v">[product type]</span> interface for <span class="v">[target user]</span>.
+
+Use a modern <span class="v">[design style]</span> design style.
+
+The layout includes: <span class="v">[layout]</span>.
+
+Key components include: <span class="v">[components]</span>.
+
+Add realistic interaction states including
+<span class="k">hover</span>, <span class="k">loading</span>, <span class="k">empty</span> and <span class="k">error</span> states.
+
+Include smooth animations for <span class="v">[interaction]</span>.
+
+Populate the UI with realistic <span class="v">[data]</span>
+to make it feel like a real product.
+
+<span class="br">Avoid generic wireframe style.</span>
+<span class="br">Design with real product quality.</span></pre>
+    </div>
+   </div>
+  </div>
+
+  <!-- S3 · ② 黄金公式 ────────────────────────── -->
+  <div class="slide" data-t="② 黄金公式">
+   <div class="swrap">
+    <p class="si lbl" style="color:var(--violet)">② Prompt 黄金公式</p>
+    <h2 class="si">生成高质量 UI 的 <em style="color:var(--violet)">7 个必备元素</em></h2>
+    <p class="si desc">只要包含这 7 个元素，AI 生成的 UI 通常会像真实产品。</p>
+    <div class="si f2col">
+     <div class="fstack">
+      <div class="fi"><span class="fi-i">📦</span><span class="fi-n">Product</span><span class="fi-d">产品类型与用户场景</span></div>
+      <div class="fi"><span class="fi-i">🗂️</span><span class="fi-n">Layout</span><span class="fi-d">版面结构与导航方式</span></div>
+      <div class="fi"><span class="fi-i">🧩</span><span class="fi-n">Components</span><span class="fi-d">关键 UI 组件清单</span></div>
+      <div class="fi"><span class="fi-i">👆</span><span class="fi-n">Interaction</span><span class="fi-d">hover / error / empty 状态</span></div>
+      <div class="fi"><span class="fi-i">✨</span><span class="fi-n">Animation</span><span class="fi-d">过渡动效与微动画</span></div>
+      <div class="fi"><span class="fi-i">🎨</span><span class="fi-n">Style</span><span class="fi-d">视觉风格方向</span></div>
+      <div class="fi"><span class="fi-i">📊</span><span class="fi-n">Data</span><span class="fi-d">真实感数据内容</span></div>
+     </div>
+     <div class="fnote">
+      <p>这 7 个维度构成了一份完整的 <strong>Product Spec</strong>。</p>
+      <p>当你的 Prompt 同时包含这些维度，Figma Make 的输出会从"AI wireframe"升级为令人信服的<strong>真实产品原型</strong>。</p>
+      <p style="color:var(--muted);font-size:.8rem;margin-top:.7rem">Data 和 Interaction 最容易被忽略，也最影响最终观感。</p>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S4 · ③ 填空参考 ─────────────────────────── -->
+  <div class="slide" data-t="③ 填空参考">
+   <div class="swrap">
+    <p class="si lbl" style="color:var(--rose)">③ 填空参考</p>
+    <h2 class="si"><em style="color:var(--rose)">7 个维度</em>的参考选项</h2>
+    <p class="si desc">选择最符合你 Demo 场景的词汇，填入模板即可构建精准 Prompt。</p>
+    <div class="si rgrid">
+     <div class="rcard rA"><div class="rhd"><span class="ri">📦</span><span class="rk">Product</span></div><div class="rbd"><span class="tag">AI workspace</span><span class="tag">security dashboard</span><span class="tag">admin portal</span><span class="tag">analytics dashboard</span><span class="tag">dev tool</span></div></div>
+     <div class="rcard rB"><div class="rhd"><span class="ri">🗂️</span><span class="rk">Layout</span></div><div class="rbd"><span class="tag">sidebar navigation</span><span class="tag">top navigation</span><span class="tag">analytics cards</span><span class="tag">data tables</span><span class="tag">workspace panels</span></div></div>
+     <div class="rcard rC"><div class="rhd"><span class="ri">🧩</span><span class="rk">Components</span></div><div class="rbd"><span class="tag">filters</span><span class="tag">dropdown</span><span class="tag">search bar</span><span class="tag">status tags</span><span class="tag">charts</span><span class="tag">tables</span><span class="tag">AI prompt input</span></div></div>
+     <div class="rcard rD"><div class="rhd"><span class="ri">👆</span><span class="rk">Interaction</span></div><div class="rbd"><span class="tag">hover states</span><span class="tag">loading states</span><span class="tag">empty states</span><span class="tag">error states</span></div></div>
+     <div class="rcard rA"><div class="rhd"><span class="ri">✨</span><span class="rk">Animation</span></div><div class="rbd"><span class="tag">dropdown expansion</span><span class="tag">panel transitions</span><span class="tag">loading skeleton</span><span class="tag">message streaming</span></div></div>
+     <div class="rcard rB"><div class="rhd"><span class="ri">🎨</span><span class="rk">Style</span></div><div class="rbd"><span class="tag">modern SaaS</span><span class="tag">minimal dev tools</span><span class="tag">Apple inspired</span><span class="tag">glassmorphism</span><span class="tag">AI futuristic</span></div></div>
+     <div class="rcard rC" style="grid-column:span 2"><div class="rhd"><span class="ri">📊</span><span class="rk">Data</span></div><div class="rbd"><span class="tag">analytics metrics</span><span class="tag">security alerts</span><span class="tag">domain monitoring data</span><span class="tag">AI responses</span><span class="tag">user activity data</span></div></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S5 · ④ 懒人版 ──────────────────────────── -->
+  <div class="slide" data-t="④ 懒人版">
+   <div class="swrap" style="display:flex;flex-direction:column;align-items:center">
+    <p class="si lbl" style="color:var(--amber)">④ 懒人版 — 一句终极 Prompt</p>
+    <h2 class="si" style="text-align:center;margin-bottom:2rem">没时间写长 Prompt？这 <em style="color:var(--amber)">一句话</em>顶一半</h2>
+    <div class="si qbox">
+     <div class="qdeco">"</div>
+     <p class="qtext">Make it look like a polished <em>production-ready SaaS product UI</em> with realistic interactions and micro animations.</p>
+     <div class="qmeta">UI 质量通常会明显提升 ↑</div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S6 · ⑤ 3 个技巧 ────────────────────────── -->
+  <div class="slide" data-t="⑤ 3 个技巧">
+   <div class="swrap">
+    <p class="si lbl" style="color:var(--emerald)">⑤ 3 个提升 UI 质量的小技巧</p>
+    <h2 class="si"><em style="color:var(--emerald)">细节</em>决定真实感</h2>
+    <p class="si desc">这 3 个步骤，每一个都能让 AI 生成结果明显上一个台阶。</p>
+    <div class="si tips3">
+     <div class="tcell"><div class="tn">Tip 01</div><h3>一定写数据类型</h3><p>否则 UI 会像空壳 wireframe。加上这一句：</p><div class="ttags"><span class="tc t">Populate the UI</span><span class="tc t">with realistic data.</span></div><div class="tip-example"><div class="tip-ex-label">Prompt 例子</div><pre class="tip-pre">Populate the UI with realistic
+<span class="k">conversation data</span>.
+Make it look like a polished
+<span class="k">production-ready SaaS product UI</span>.</pre></div></div>
+     <div class="tcell"><div class="tn">Tip 02</div><h3>加入交互状态</h3><p>UI 会更像真实产品。确保包含：</p><div class="ttags"><span class="tc c">hover</span><span class="tc c">loading</span><span class="tc c">empty</span><span class="tc r">error</span></div><div class="tip-example"><div class="tip-ex-label">Prompt 例子</div><pre class="tip-pre">Add realistic interaction states including:
+<span class="k">hover states</span>,
+<span class="k">loading states</span>,
+<span class="k">empty states</span>,</pre></div></div>
+     <div class="tcell"><div class="tn">Tip 03</div><h3>加入 micro-animations</h3><p>Prototype 会更真实。常用动效：</p><div class="ttags"><span class="tc t">dropdown expansion</span><span class="tc t">panel transitions</span><span class="tc t">loading skeleton</span></div><div class="tip-example"><div class="tip-ex-label">Prompt 例子</div><pre class="tip-pre">and <span class="k">subtle micro animations</span></pre></div></div>
+    </div>
+   </div>
+  </div>
+
+  <!-- S7 · ⑥ 完整示例 ────────────────────────── -->
+  <div class="slide" data-t="⑥ 完整 Prompt 示例" style="align-items:flex-start">
+   <div class="swrap" style="padding-top:48px;padding-bottom:1rem;max-width:100%">
+    <p class="si lbl" style="margin-bottom:.2rem">⑥ 完整 Prompt 示例</p>
+    <h2 class="si" style="margin-bottom:.2rem">把所有元素 <em style="color:var(--sky)">组合起来</em></h2>
+    <p class="si desc" style="margin-bottom:.65rem">以下三个完整案例，可直接复制到 Figma Make 使用。</p>
+    <div class="si case-grid">
+
+     <!-- Case 01 -->
+     <div class="ccase">
+      <div class="ccbar">
+       <span class="cc-badge">Case 01</span>
+       <span class="cc-name">Security Dashboard</span>
+       <a href="https://www.figma.com/make/YSTZhOnF6YLYl2JsmaM8vn/Security-Monitoring-Dashboard?t=QQlXaGhjUm1LI1N4-1" target="_blank" rel="noopener" class="cc-link">View in Figma ↗</a>
+       <button class="cbtn" id="cb2" onclick="doCopy(2)">Copy</button>
+      </div>
+      <pre style="font-size:.64rem;line-height:1.6">Design a <span class="k">security monitoring dashboard</span>
+for <span class="v">enterprise administrators</span>.
+
+Use a <span class="k">modern SaaS enterprise design style</span>.
+
+The layout includes <span class="v">sidebar navigation</span>,
+<span class="v">analytics cards</span>, and a <span class="v">domain monitoring table</span>.
+
+Include <span class="v">filters</span>, <span class="v">status tags</span>, and <span class="v">alert cards</span>.
+
+Add realistic interaction states including
+<span class="k">hover</span>, <span class="k">loading</span>, <span class="k">empty</span> and <span class="k">error</span> states.
+
+Include smooth animations for
+<span class="v">dropdown expansion</span> and <span class="v">table loading skeleton</span>.
+
+Populate the UI with realistic
+<span class="v">domain monitoring and security alert data</span>.
+
+<span class="br">Avoid generic wireframe style.</span>
+<span class="br">Design with real product quality.</span></pre>
+     </div>
+
+     <!-- Case 02 -->
+     <div class="ccase">
+      <div class="ccbar">
+       <span class="cc-badge" style="background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.2);color:var(--emerald)">Case 02</span>
+       <span class="cc-name">AI Copilot Interface</span>
+       <a href="https://www.figma.com/make/i51r8YP6Pmwmeb7QPDsSHk/AI-Copilot-Interface-Design?t=8qBOiih04Olas2Ih-1" target="_blank" rel="noopener" class="cc-link">View in Figma ↗</a>
+       <button class="cbtn" id="cb3" onclick="doCopy(3)">Copy</button>
+      </div>
+      <pre style="font-size:.64rem;line-height:1.6">Design an <span class="k">AI Copilot interface</span>
+for a <span class="v">productivity app</span>.
+
+Use a <span class="k">modern SaaS design style</span> with
+<span class="v">clean spacing</span> and <span class="v">professional typography</span>.
+
+The layout includes:
+- <span class="v">left sidebar navigation</span>
+- <span class="v">main chat interface</span>
+- <span class="v">message input box</span>
+
+Add realistic interaction states including
+<span class="k">hover</span>, <span class="k">loading</span>, <span class="k">empty</span> and <span class="k">error</span> states.
+
+Include smooth animations for
+<span class="v">message streaming</span> and <span class="v">panel transitions</span>.
+
+Populate with realistic
+<span class="v">AI conversation and task data</span>.
+
+<span class="br">Avoid generic wireframe style.</span>
+<span class="br">Design with real product quality.</span></pre>
+     </div>
+
+     <!-- Case 03 -->
+     <div class="ccase">
+      <div class="ccbar">
+       <span class="cc-badge" style="background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.2);color:var(--amber)">Case 03</span>
+       <span class="cc-name">AI Workflow Automation</span>
+       <a href="https://www.figma.com/make/FT0PUd1sPC9Iwv5h3iMEln/AI-Workflow-Automation-Interface?t=ISTl7oQo4sfr7jyR-1" target="_blank" rel="noopener" class="cc-link">View in Figma ↗</a>
+       <button class="cbtn" id="cb4" onclick="doCopy(4)">Copy</button>
+      </div>
+      <pre style="font-size:.64rem;line-height:1.6">Create an <span class="k">AI workflow automation interface</span>
+with <span class="v">drag-and-drop workflow nodes</span>,
+<span class="v">connection lines</span>, <span class="v">configuration panels</span>,
+and <span class="v">execution status indicators</span>.
+
+Include clear UI states such as
+<span class="k">loading</span>, <span class="k">processing</span>,
+and <span class="k">completed</span> states
+for interactive demo presentation.
+
+<span class="br">Avoid generic wireframe style.</span>
+<span class="br">Design with real product quality.</span></pre>
+     </div>
+
+     <!-- Case 04 -->
+     <div class="ccase">
+      <div class="ccbar">
+       <span class="cc-badge" style="background:rgba(251,113,133,.1);border-color:rgba(251,113,133,.2);color:var(--rose)">Case 04</span>
+       <span class="cc-name">Domain Security Scanning</span>
+       <a href="https://www.figma.com/make/hvkxtWWhugAdDw3PnkclY4/Domain-Security-Scanning-UI-Flow?t=1yteSM7A7IyLCRXB-1&preview-route=%2Fscanning" target="_blank" rel="noopener" class="cc-link">View in Figma ↗</a>
+       <button class="cbtn" id="cb5" onclick="doCopy(5)">Copy</button>
+      </div>
+      <pre style="font-size:.64rem;line-height:1.6">Create a <span class="k">UI flow</span> for a <span class="k">domain security scanning platform</span>
+including:
+<span class="v">request submission page</span>,
+<span class="v">scanning progress dashboard</span>,
+and <span class="v">security report page</span>.
+
+Add realistic interaction states including
+<span class="k">hover</span>, <span class="k">loading</span>, <span class="k">empty</span> and <span class="k">error</span> states.
+
+Include smooth animations for
+<span class="v">message streaming</span> and <span class="v">panel transitions</span>.
+
+Populate with realistic
+<span class="v">AI conversation and task data</span>.
+
+<span class="br">Avoid generic wireframe style.</span>
+<span class="br">Design with real product quality.</span></pre>
+     </div>
+
+     <!-- Template — full width -->
+     <div class="ccase" style="grid-column:span 3">
+      <div class="ccbar">
+       <span class="cc-badge" style="background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.2);color:var(--violet)">Template</span>
+       <span class="cc-name">通用填空模板 — 复制并替换 [ ] 中的内容</span>
+       <button class="cbtn" id="cb1b" onclick="doCopy(1)">Copy</button>
+      </div>
+      <pre style="font-size:.64rem;line-height:1.6">Design a <span class="v">[product type]</span> interface for <span class="v">[target user]</span>.
+
+Use a modern <span class="v">[design style]</span> design style.
+
+The layout includes: <span class="v">[layout]</span>.
+
+Key components include: <span class="v">[components]</span>.
+
+Add realistic interaction states including
+<span class="k">hover</span>, <span class="k">loading</span>, <span class="k">empty</span> and <span class="k">error</span> states.
+
+Include smooth animations for <span class="v">[interaction]</span>.
+
+Populate the UI with realistic <span class="v">[data]</span>
+to make it feel like a real product.
+
+<span class="br">Avoid generic wireframe style.</span>
+<span class="br">Design with real product quality.</span></pre>
+     </div>
+
+    </div>
+   </div>
+  </div>
+
+  <!-- S8 · Prompt Skill ───────────────────────────── -->
+  <div class="slide" data-t="Prompt Skill">
+   <div class="swrap" style="overflow-y:auto;padding-top:48px;padding-bottom:48px">
+
+    <div class="si" style="text-align:center;margin-bottom:32px">
+      <div class="sec-eyebrow" style="margin-bottom:8px">延伸工具</div>
+      <h2 class="sec-h2" style="margin-bottom:8px">Figma Make <em>Prompt Skill</em></h2>
+      <p style="color:var(--dim);font-size:.95rem;max-width:560px;margin:0 auto">一个 Claude Code Skill，帮你快速生成高质量的 Figma Make Prompt</p>
+    </div>
+
+    <!-- Terminal mockup -->
+    <div class="si" style="max-width:720px;margin:0 auto 28px;background:rgba(0,0,0,.55);border:1px solid var(--bd2);border-radius:14px;overflow:hidden;font-family:'JetBrains Mono',monospace">
+      <!-- window bar -->
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 16px;background:rgba(255,255,255,.05);border-bottom:1px solid var(--bd)">
+        <span style="width:12px;height:12px;border-radius:50%;background:#fb7185;display:inline-block"></span>
+        <span style="width:12px;height:12px;border-radius:50%;background:#fbbf24;display:inline-block"></span>
+        <span style="width:12px;height:12px;border-radius:50%;background:#34d399;display:inline-block"></span>
+        <span style="margin-left:8px;font-size:.75rem;color:var(--muted)">Claude Code — figma-make-prompt skill</span>
+      </div>
+      <!-- terminal body -->
+      <div style="padding:20px 24px;font-size:.82rem;line-height:1.8;color:#e2e8f0">
+        <div><span style="color:#34d399">●</span> <span style="color:#a78bfa;font-weight:700">figma-make-prompt</span> <span style="color:var(--muted)">skill</span></div>
+        <div style="margin-top:8px;color:var(--dim)">在我帮你生成 Figma Make prompt 之前，先问两个问题：</div>
+        <div style="margin-top:10px"><span style="color:#fbbf24">Q1.</span> <span style="color:#f1f5f9;font-weight:600">你现在有 Figma 设计稿吗？</span></div>
+        <div style="color:var(--dim);padding-left:20px">1️⃣ 没有，我想从零开始设计 UI<br/>2️⃣ 有，我想在现有设计上加交互</div>
+        <div style="margin-top:10px"><span style="color:#fbbf24">Q2.</span> <span style="color:#f1f5f9;font-weight:600">你想做的是哪类产品？</span></div>
+        <div style="color:var(--dim);padding-left:20px">1️⃣ Dashboard / 数据看板&nbsp;&nbsp;2️⃣ SaaS 工具 / 管理后台<br/>3️⃣ 移动端 App&nbsp;&nbsp;4️⃣ 落地页 / 营销页面</div>
+        <div style="margin-top:10px"><span style="color:#fbbf24">Q3.</span> <span style="color:#f1f5f9;font-weight:600">你想基于哪个 Design Guide 来生成？</span></div>
+        <div style="color:var(--dim);padding-left:20px">1️⃣ Fluent style&nbsp;&nbsp;2️⃣ MAI style&nbsp;&nbsp;3️⃣ MSAI style</div>
+        <div style="margin-top:14px;padding:12px 16px;background:rgba(56,189,248,.07);border-left:3px solid #38bdf8;border-radius:0 8px 8px 0;color:#e2e8f0;font-size:.8rem;line-height:1.7">
+          <span style="color:#38bdf8">▶ Generated:</span> Design a SaaS admin portal for business administrators...<br/>
+          Use Fluent UI design style (Microsoft Fluent UI components).<br/>
+          <span style="color:var(--muted)">Add realistic interaction states including hover, loading, empty states...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GitHub link card -->
+    <div class="si" style="max-width:720px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:18px 24px;background:var(--g2);border:1px solid var(--bd2);border-radius:12px">
+      <div style="width:40px;height:40px;flex-shrink:0;border-radius:10px;background:rgba(167,139,250,.15);display:flex;align-items:center;justify-content:center;font-size:1.3rem">⚙️</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:.78rem;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:3px">Open Source · Claude Code Skill</div>
+        <div style="font-weight:600;color:var(--text);font-size:.95rem;margin-bottom:2px">Figma Make Prompt Template</div>
+        <div style="font-size:.78rem;color:var(--dim);font-family:'JetBrains Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">github.com/sandrayu_microsoft/Figma-Make-Prompt-Template-0-1-Product</div>
+      </div>
+      <a href="https://github.com/sandrayu_microsoft/Figma-Make-Prompt-Template-0-1-Product" target="_blank"
+         style="flex-shrink:0;padding:8px 16px;background:rgba(167,139,250,.18);border:1px solid rgba(167,139,250,.35);border-radius:8px;color:#a78bfa;font-size:.82rem;font-weight:600;text-decoration:none;white-space:nowrap">
+        View on GitHub ↗
+      </a>
+    </div>
+
+   </div>
+  </div>
+
+  <!-- S9 · Before / After ─────────────────────────── -->
+  <div class="slide" data-t="before-after">
+   <div class="swrap ba-wrap">
+    <div class="si ba-head">
+      <span class="s-num">⑧</span>
+      <h2>从 Figma Make 到产品级 UI</h2>
+      <p class="ba-sub">将 Figma Make 生成的页面，在 VS Code 里调用 Studio 8 Skill 生成页面就 ✌️ 啦！</p>
+    </div>
+    <div class="si ba-grid">
+
+      <!-- Before -->
+      <div class="ba-card">
+        <div class="ba-label ba-before">Before</div>
+        <div class="ba-img-wrap">
+          <img src="Asset/01-before-figma-make.png" alt="Figma Make 生成的原始 UI" style="width:100%;height:100%;object-fit:cover;object-position:top;border-radius:12px;display:block;"/>
+        </div>
+        <div class="ba-caption">
+          <span class="ba-tool-tag" style="--tc:var(--violet)">Figma Make</span>
+          AI 一键生成，快速出图
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div class="ba-arrow si">
+        <div class="ba-arr-line"></div>
+        <div class="ba-arr-tip">→</div>
+        <div class="ba-arr-label">Redesign<br/>in VS Code</div>
+      </div>
+
+      <!-- After -->
+      <div class="ba-card">
+        <div class="ba-label ba-after">After</div>
+        <div class="ba-img-wrap">
+          <img src="Asset/01-after-fluent-ui.png" alt="Fluent UI / MAI Skill Redesign" style="width:100%;height:100%;object-fit:cover;object-position:top;border-radius:12px;display:block;"/>
+        </div>
+        <div class="ba-caption">
+          <span class="ba-tool-tag" style="--tc:var(--sky)">Fluent UI</span>
+          <span class="ba-tool-tag" style="--tc:var(--emerald)">MAI Skill</span>
+          产品级设计，规范还原
+        </div>
+      </div>
+
+    </div><!-- /ba-grid -->
+
+    <!-- ── 第二组 Before / After ── -->
+    <div class="si ba-grid" style="margin-top:1.5rem;">
+
+      <!-- Before 2 -->
+      <div class="ba-card">
+        <div class="ba-label ba-before">Before</div>
+        <div class="ba-img-wrap">
+          <img src="Asset/02-before-dev-fluent.png" alt="Assign Risk Impact — 原始界面" style="width:100%;height:100%;object-fit:cover;object-position:top;border-radius:12px;display:block;"/>
+        </div>
+        <div class="ba-caption">
+          <span class="ba-tool-tag" style="--tc:var(--amber)">Fluent UI</span>
+          Dev 实现的后端页面
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div class="ba-arrow si">
+        <div class="ba-arr-line"></div>
+        <div class="ba-arr-tip">→</div>
+        <div class="ba-arr-label">Redesign<br/>in VS Code</div>
+      </div>
+
+      <!-- After 2 -->
+      <div class="ba-card">
+        <div class="ba-label ba-after">After</div>
+        <div class="ba-img-wrap">
+          <img src="Asset/02-after-sandra-skill.png" alt="Assign Risk Impact — 产品级 Redesign" style="width:100%;height:100%;object-fit:cover;object-position:top;border-radius:12px;display:block;"/>
+        </div>
+        <div class="ba-caption">
+          <span class="ba-tool-tag" style="--tc:var(--sky)">Fluent UI</span>
+          <span class="ba-tool-tag" style="--tc:var(--violet)">Sandra's Skill</span>
+          Figma Make → MADs → Fluent V9 Mapping Skill
+        </div>
+      </div>
+
+    </div><!-- /ba-grid 2 -->
+
+    <div class="si ba-note">
+      使用 VS Code + Fluent UI / MAI Skill，将 Figma Make 的草稿快速升级为符合 Microsoft 设计语言的产品级界面
+    </div>
+   </div>
+  </div>
+
+  <!-- S10 · 总结 ───────────────────────────────── -->
+  <div class="slide" data-t="总结">
+   <div class="swrap" style="display:flex;flex-direction:column;align-items:center">
+    <div class="si sumbox">
+     <div class="sumglow"></div>
+     <div class="sumi">
+      <div class="sumeye">最后一句话总结</div>
+      <h2 class="sumh">Prompt 越像 <em>Product Spec</em><br/>UI 就越像真实产品</h2>
+      <p class="sump">AI 不会自动设计产品 UI。AI 只是把你的 Prompt 画出来。<br/><strong>所以，写好 Prompt，是你的责任。</strong></p>
+     </div>
+    </div>
+   </div>
+  </div>
+
+ </div><!-- /track -->
+</div><!-- /viewport -->
+
+<!-- ══ PAGE BAR ══════════════════════════════════ -->
+<div id="pagebar">
+  <div class="pg-ct"><b id="pn">01</b> / 09</div>
+  <div id="pgDots"></div>
+  <div class="pg-title" id="pt">封面</div>
+  <button class="arw" id="bPrev" onclick="go(-1)" disabled>←</button>
+  <button class="arw" id="bNext" onclick="go(1)">→</button>
+</div>
+
+<script>
+  const N = 9;
+  let cur = 0;
+
+  const track    = document.getElementById('track');
+  const slides   = document.querySelectorAll('.slide');
+  const dotsEl   = document.getElementById('pgDots');
+  const pnEl     = document.getElementById('pn');
+  const ptEl     = document.getElementById('pt');
+  const bPrev    = document.getElementById('bPrev');
+  const bNext    = document.getElementById('bNext');
+  const navItems = document.querySelectorAll('#sidebar .nav-item');
+
+  // Set slide widths dynamically (viewport minus sidebar)
+  function setWidths() {
+    const vw = window.innerWidth;
+    const sb = window.innerWidth > 768 ? parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-w')) : 0;
+    const sw = vw - sb;
+    track.style.width = `${N * sw}px`;
+    slides.forEach(s => { s.style.width = `${sw}px`; });
+    track.style.transform = `translateX(${-cur * sw}px)`;
+  }
+  setWidths();
+  window.addEventListener('resize', setWidths, { passive: true });
+
+  // Build dots
+  const dots = Array.from({ length: N }, (_, i) => {
+    const d = document.createElement('button');
+    d.className = 'pgd' + (i === 0 ? ' on' : '');
+    d.title = slides[i].dataset.t;
+    d.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(d);
+    return d;
+  });
+
+  function goTo(idx) {
+    if (idx === cur || idx < 0 || idx >= N) return;
+
+    // Reset old slide content (re-trigger entrance animation)
+    slides[cur].querySelectorAll('.si').forEach(el => {
+      el.style.transition = 'none';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+    });
+    slides[cur].classList.remove('active');
+    dots[cur].classList.remove('on');
+    navItems[cur]?.classList.remove('active');
+
+    cur = idx;
+    slides[cur].scrollTop = 0;
+
+    // Translate track
+    const sb = window.innerWidth > 768 ? parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-w')) : 0;
+    const sw = window.innerWidth - sb;
+    track.style.transform = `translateX(${-cur * sw}px)`;
+
+    // Re-enable transitions → activate
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      slides[cur].querySelectorAll('.si').forEach(el => {
+        el.style.transition = '';
+        el.style.opacity = '';
+        el.style.transform = '';
+      });
+      slides[cur].classList.add('active');
+    }));
+
+    dots[cur].classList.add('on');
+    navItems[cur]?.classList.add('active');
+    pnEl.textContent = String(cur + 1).padStart(2, '0');
+    ptEl.textContent = slides[cur].dataset.t;
+    bPrev.disabled = cur === 0;
+    bNext.disabled = cur === N - 1;
+  }
+
+  function go(d) { goTo(cur + d); }
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+  });
+
+  // Touch swipe
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  // Copy
+  const texts = [
+    `Design a [product type] interface for [target user].
+
+Use a modern [design style] design style.
+
+The layout includes: [layout].
+
+Key components include: [components].
+
+Add realistic interaction states including
+hover, loading, empty and error states.
+
+Include smooth animations for [interaction].
+
+Populate the UI with realistic [data]
+to make it feel like a real product.
+
+Avoid generic wireframe style.
+Design with real product quality.`,
+
+    `Design a security monitoring dashboard
+for enterprise administrators.
+
+Use a modern SaaS enterprise design style.
+
+The layout includes sidebar navigation,
+analytics cards, and a domain monitoring table.
+
+Include filters, status tags, and alert cards.
+
+Add realistic interaction states including
+hover, loading, empty and error states.
+
+Include smooth animations for
+dropdown expansion and table loading skeleton.
+
+Populate the UI with realistic
+domain monitoring and security alert data.
+
+Avoid generic wireframe style.
+Design with real product quality.`,
+
+    `Design an AI Copilot interface
+for a productivity app.
+
+Use a modern SaaS design style with
+clean spacing and professional typography.
+
+The layout includes:
+- left sidebar navigation
+- main chat interface
+- message input box
+
+Add realistic interaction states including
+hover, loading, empty and error states.
+
+Include smooth animations for
+message streaming and panel transitions.
+
+Populate with realistic
+AI conversation and task data.
+
+Avoid generic wireframe style.
+Design with real product quality.`,
+
+    `Create an AI workflow automation interface
+with drag-and-drop workflow nodes,
+connection lines, configuration panels,
+and execution status indicators.
+
+Include clear UI states such as
+loading, processing,
+and completed states
+for interactive demo presentation.
+
+Avoid generic wireframe style.
+Design with real product quality.`,
+
+    `Create a UI flow for a domain security scanning platform
+including:
+request submission page,
+scanning progress dashboard,
+and security report page.
+
+Add realistic interaction states including
+hover, loading, empty and error states.
+
+Include smooth animations for
+message streaming and panel transitions.
+
+Populate with realistic
+AI conversation and task data.
+
+Avoid generic wireframe style.
+Design with real product quality.`
+  ];
+
+  function doCopy(n) {
+    navigator.clipboard.writeText(texts[n - 1]).then(() => {
+      const map = { 1: ['cb1','cb1b'], 2: ['cb2'], 3: ['cb3'], 4: ['cb4'], 5: ['cb5'] };
+      (map[n] || []).forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.textContent = 'Copied!'; b.classList.add('ok');
+        setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('ok'); }, 2000);
+      });
+    });
+  }
+
+  // Chips
+  document.querySelectorAll('.chip').forEach(c =>
+    c.addEventListener('click', () => c.classList.toggle('on'))
+  );
+</script>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="this.classList.remove('open')"><img id="lb-img" src="" alt=""/></div>
+<script>
+  document.querySelectorAll('.ba-img-wrap img').forEach(img => {
+    img.addEventListener('click', () => {
+      const lb = document.getElementById('lightbox');
+      document.getElementById('lb-img').src = img.src;
+      lb.classList.add('open');
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+  });
+</script>
+</body>
+</html>
